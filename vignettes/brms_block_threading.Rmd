@@ -9,7 +9,7 @@ vignette: >
 
 Some likelihoods factorize over groups of rows rather than individual rows.
 To use threading on such models, write a custom family whose Stan likelihood
-is capable of evaluating any arbitry chunk of complete groups ("blocks").
+is capable of evaluating any arbitrary chunk of complete groups ("blocks").
 Then, use `threading(..., block_var = "series")` to keep each group together, 
 where `"series"` is the name of a column in the input data that uniquely 
 identifies each block. Blocks must occupy contiguous rows; grainsize counts 
