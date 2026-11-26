@@ -8,20 +8,22 @@ vignette: >
 ---
 
 Some likelihoods factorize over groups of rows rather than individual rows.
-Use `threading(..., block_var = "series")` to keep each group together.
-Blocks must occupy contiguous rows; grainsize counts blocks. The custom
-likelihood must accept any chunk of complete blocks, including several at once.
+To use threading on such models, write a custom family whose Stan likelihood
+is capable of evaluating any arbitry chunk of complete groups ("blocks").
+Then, use `threading(..., block_var = "series")` to keep each group together, 
+where `"series"` is the name of a column in the input data that uniquely 
+identifies each block. Blocks must occupy contiguous rows; grainsize counts 
+blocks. The custom likelihood must accept any chunk of complete blocks, 
+including several at once.
 
-Here each block is an independent hidden Markov time series with four states.
-Conditional on state $k$, the response is normal with mean
+In the example below, each block is an independent hidden Markov time series 
+with four states. Conditional on state $k$, the response is normal with mean
 $\alpha + \beta x + d_k$ and standard deviation $\sigma$.
 The state offsets and transition probabilities are known; only $\alpha$,
-$\beta$ and $\sigma$ are estimated. There are no random effects.
+$\beta$ and $\sigma$ are estimated.
 [Stan's `hmm_marginal()`](https://mc-stan.org/docs/functions-reference/hidden-markov-models.html)
 integrates out the states using the forward algorithm. Many long series make
-likelihood evaluation substantial even with only three parameters.
-
-The following example is not evaluated during package builds.
+likelihood evaluation substantial.
 
 ```{r block-example, eval=FALSE}
 library(brms)
@@ -107,8 +109,3 @@ complete data beforehand: missing-row removal, response subsetting and
 automatic row ordering are rejected. If reordering for load balance, move
 whole blocks and preserve their internal time order. Spread large blocks
 throughout the data rather than placing them together.
-
-Speedup depends on hardware, block sizes and grainsize. Compare serial and
-threaded gradient evaluations at identical parameter values before drawing
-conclusions about performance. Custom prediction and block-level log-likelihood
-methods for this family are not supplied here.
